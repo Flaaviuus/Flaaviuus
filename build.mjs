@@ -132,7 +132,7 @@ for (const T of Object.values(THEMES)) {
       <rect x="${cx + 54}" y="${y + 18}" width="${cw - 76}" height="44" rx="6" fill="${BUBBLE}"/><rect x="${cx + 54}" y="${y + 18}" width="4" height="44" rx="2" fill="${c}"/>
       <text x="${cx + 68}" y="${y + 36}" style="font:700 14px ${F};fill:${FG}">${esc(h)}</text><text x="${cx + 68}" y="${y + 54}" style="font:400 13px ${F};fill:${MUTE}">${esc(d)}</text></g>`;
     }).join('\n    ');
-    save('repbase', `
+    save('line-repbase', `
 <svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="RepBase: a Discord community I own and run, with an all-in-one bot. Join the server.">
   <style>${kf}</style>
   <rect width="${W}" height="${H}" rx="16" fill="${BG}"/>
@@ -153,7 +153,7 @@ for (const T of Object.values(THEMES)) {
     const levels = `<rect x="${lx}" y="${ly - 2.5}" width="${step * 5}" height="5" fill="${YEL}"/>` + lv.map((l, i) => `<circle cx="${lx + i * step}" cy="${ly}" r="6" fill="${PANEL}" stroke="${YEL}" stroke-width="3"/><text x="${lx + i * step}" y="${ly + 22}" text-anchor="middle" style="font:600 10px ${F};fill:${MUTE}">${l}</text>`).join('');
     const mini = `<g transform="translate(${lx} ${ly})"><rect x="-11" y="-6" width="22" height="12" rx="6" fill="${FG}" stroke="${PANEL}" stroke-width="2"/><animateTransform attributeName="transform" type="translate" values="${lx} ${ly};${lx + step * 2} ${ly};${lx + step * 2} ${ly};${lx + step * 5} ${ly};${lx + step * 5} ${ly}" keyTimes="0;.25;.45;.75;1" dur="9s" repeatCount="indefinite"/></g>`;
     const opt = (y, word, good) => `<rect x="${px + 22}" y="${y}" width="${pw - 44}" height="34" rx="9" fill="${BUBBLE}" ${good ? 'class="ok"' : ''}/><text x="${px + 40}" y="${y + 23}" ${good ? 'class="okt"' : ''} style="font:600 16px ${F};fill:${FG}">${word}</text>${good ? `<text x="${px + pw - 40}" y="${y + 23}" text-anchor="middle" class="tick" style="font:700 16px ${F};fill:#fff">✓</text>` : ''}`;
-    save('language', `
+    save('line-language', `
 <svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Language app: a free web app for Romanian speakers learning German, from first words to fluency. Open the app.">
   <style>
     .ok{animation:ok 9s ease infinite}@keyframes ok{0%,30%{fill:${BUBBLE}}36%,88%{fill:${GREEN}}96%,100%{fill:${BUBBLE}}}
@@ -194,7 +194,7 @@ for (const T of Object.values(THEMES)) {
       <g transform="translate(${x + cw / 2 - 17} ${y + 19}) scale(1.4167)"><title>${t}</title><path d="${logo(ic)}" fill="${c}"/></g></g>`;
       wheels.push(x + 18, x + cw - 18); x += cw + gap; return s;
     }).join('');
-    save('stack', `
+    save('stack-train', `
 <svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Tech stack: ${cars.map((c) => c[0]).join(', ')}">
   <style>
     .sl{animation:sl 1s linear infinite}@keyframes sl{from{transform:translateX(-30px)}to{transform:none}}
@@ -211,7 +211,7 @@ for (const T of Object.values(THEMES)) {
   }
 
   // ── 5. footer: platform sign ────────────────────────────────────
-  save('footer', `
+  save('end-sign', `
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="120" viewBox="0 0 900 120" role="img" aria-label="End of the line. Thanks for visiting.">
   <rect width="900" height="120" rx="16" fill="${BG}"/>
   <rect x="26" y="26" width="848" height="68" rx="10" fill="${SIGN}"/>
