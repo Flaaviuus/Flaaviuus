@@ -1,232 +1,225 @@
-// Generates the SVGs in assets/. Run: node build.mjs
-// Calm, premium look: deep ground, hairline gradient borders, one quiet accent.
-// Animations are decoration only: every text is readable where they do not run.
-import { writeFileSync, readdirSync, unlinkSync } from 'node:fs';
+// GitHub profile images: "network map" with trains, illustrated product scenes and motion.
+// Flat transit-map method: solid colours, uniform strokes, no gradients or glow.
+// Builds every image in a dark and a light theme, plus a narrow map for phones.
+import { writeFileSync, readFileSync, readdirSync, unlinkSync } from 'node:fs';
+const files = new Set();
+// logo paths from the simple-icons package (24×24 viewBox)
+const logo = (n) => readFileSync(`icons/${n}.svg`, 'utf8').match(/<path d="([^"]+)"/)[1];
+
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const F = "Bahnschrift,'DIN Alternate','Helvetica Neue',Arial,sans-serif";
+const MONO = "Consolas,'SF Mono',monospace";
+const BLUE = '#2f80ed', TEAL = '#1fa58a', RED = '#e5484d', GREEN = '#2fa84f', ONYEL = '#15171b';
 
 const THEMES = {
-  dark: { SFX: '', BG: '#08090c', PANEL: '#0f1116', PANEL2: '#151821', TEXT: '#eef0f5', MUTED: '#8a91a3', FAINT: '#565d6e', A1: '#6d8dff', A2: '#a77bff',
-    INK: '#fff', NAME1: '#fff', NAME2: '#b9c0d4', LNUM: '#3a4050', CHIP: '#c9cedb', STREAK: '#fff', GOLD: '#d9a440', GLOW: 0.28,
-    SYN: { k: '#ff8f8f', v: '#8fb3ff', s: '#9fe0c0', key: '#c6a8ff' } },
-  light: { SFX: '-light', BG: '#f5f6fa', PANEL: '#ffffff', PANEL2: '#ffffff', TEXT: '#14161c', MUTED: '#596074', FAINT: '#8d93a3', A1: '#4a6cf7', A2: '#8257e6',
-    INK: '#0b1020', NAME1: '#14161c', NAME2: '#4b5268', LNUM: '#c2c7d2', CHIP: '#2a2f3a', STREAK: '#8257e6', GOLD: '#b47c12', GLOW: 0.2,
-    SYN: { k: '#cf222e', v: '#0550ae', s: '#116329', key: '#8250df' } },
+  dark: { sfx: '', BG: '#15171b', FG: '#f3f2ee', MUTE: '#9a9ca3', DIM: '#2a2d33', PANEL: '#1d2025', BUBBLE: '#262a31', RULE: '#2c3037', CHIPS: '#3a3e46', CHIPT: '#d6d6d2', BODY: '#c4c4bf', FRAME: '#0c0d10', BAR: '#5b606a', RAIL: '#4a4e56', SIGN: '#262a31', YEL: '#f6c400' },
+  light: { sfx: '-light', BG: '#ffffff', FG: '#16181c', MUTE: '#5f636b', DIM: '#d9dbe0', PANEL: '#f2f3f5', BUBBLE: '#e4e6ea', RULE: '#dfe1e5', CHIPS: '#c4c8cf', CHIPT: '#2a2d33', BODY: '#3d4048', FRAME: '#16181c', BAR: '#b9bec6', RAIL: '#9aa0aa', SIGN: '#16181c', YEL: '#f0b400' },
 };
-let SFX, BG, PANEL, PANEL2, TEXT, MUTED, FAINT, A1, A2, INK, NAME1, NAME2, LNUM, CHIP, STREAK, GOLD, GLOW, SYN;
-const SANS = "'Segoe UI',-apple-system,'Helvetica Neue',Arial,sans-serif";
-const MONO = "'SF Mono',Consolas,'Liberation Mono',monospace";
-const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const files = new Set();
-const out = (name, svg) => { name = name.replace('.svg', `${SFX}.svg`); files.add(name); writeFileSync(`assets/${name}`, svg.trim() + '\n'); };
 
-// shared defs: hairline border that is brighter at the top-left, accent gradient, top sheen
-const defs = (extra = '') => `<defs>
-    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${INK}" stop-opacity=".22"/><stop offset=".45" stop-color="${INK}" stop-opacity=".06"/><stop offset="1" stop-color="${A2}" stop-opacity=".25"/></linearGradient>
-    <linearGradient id="acc" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${A1}"/><stop offset="1" stop-color="${A2}"/></linearGradient>
-    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".045"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
-    ${extra}
-  </defs>`;
-const panel = (w, h, r = 14) => `<rect x=".5" y=".5" width="${w - 1}" height="${h - 1}" rx="${r}" fill="${PANEL}"/><rect x=".5" y=".5" width="${w - 1}" height="${h - 1}" rx="${r}" fill="url(#sheen)"/><rect x=".5" y=".5" width="${w - 1}" height="${h - 1}" rx="${r}" fill="none" stroke="url(#edge)"/>`;
-
-function renderAll() {
-// ── banner ────────────────────────────────────────────────────────
-{
-  const W = 1200, H = 380;
-  // fine grid that fades out towards the edges
-  const grid = `<pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="${INK}" stroke-opacity=".05"/></pattern>
-    <radialGradient id="fade" cx=".5" cy=".35" r=".65"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-    <mask id="m"><rect width="${W}" height="${H}" fill="url(#fade)"/></mask>
-    <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${A2}" stop-opacity="${GLOW}"/><stop offset=".5" stop-color="${A1}" stop-opacity=".08"/><stop offset="1" stop-color="${A1}" stop-opacity="0"/></radialGradient>
-    <linearGradient id="name" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${NAME1}"/><stop offset="1" stop-color="${NAME2}"/></linearGradient>
-    <clipPath id="c"><rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="18"/></clipPath>`;
-  // two project tiles floating on the right, slightly stacked
-  const tile = (x, y, rot, label, sub, col, i) => `<g transform="translate(${x} ${y}) rotate(${rot})"><g class="float" style="animation-delay:-${i * 3}s">
-      <rect width="250" height="112" rx="14" fill="${PANEL2}"/><rect width="250" height="112" rx="14" fill="url(#sheen)"/><rect x=".5" y=".5" width="249" height="111" rx="14" fill="none" stroke="url(#edge)"/>
-      <rect x="18" y="20" width="36" height="36" rx="9" fill="${col}" fill-opacity=".9"/>
-      <text x="68" y="36" style="font:700 15px ${SANS};fill:${TEXT}">${label}</text>
-      <text x="68" y="54" style="font:500 12px ${SANS};fill:${MUTED}">${sub}</text>
-      <rect x="18" y="72" width="214" height="1" fill="${INK}" fill-opacity=".07"/>
-      <circle cx="24" cy="91" r="3.5" fill="#3ddc97"/><text x="34" y="95" style="font:600 11px ${MONO};fill:${MUTED}">${i ? 'live' : 'active'}</text>
-    </g></g>`;
-  out('banner.svg', `
-<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Flavius. Building web apps and Discord bots, and running the RepBase community.">
-  ${defs(grid)}
-  <style>
-    .hi{font:500 15px ${MONO};fill:${MUTED};letter-spacing:3px}
-    .name{font:700 92px ${SANS};letter-spacing:-3px}
-    .sub{font:400 21px ${SANS};fill:${MUTED}}
-    .pill{font:600 13px ${SANS};fill:${TEXT}}
-    .float{animation:fl 6s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-7px)}}
-    .pulse{animation:pu 2.2s ease-out infinite;transform-origin:center;transform-box:fill-box}@keyframes pu{0%{transform:scale(1);opacity:.7}100%{transform:scale(2.6);opacity:0}}
-    .breath{animation:br 9s ease-in-out infinite}@keyframes br{50%{opacity:.6}}
-  </style>
-  <g clip-path="url(#c)">
-    <rect width="${W}" height="${H}" fill="${BG}"/>
-    <rect width="${W}" height="${H}" fill="url(#grid)" mask="url(#m)"/>
-    <ellipse class="breath" cx="900" cy="170" rx="420" ry="260" fill="url(#glow)"/>
-    <rect x="0" y="0" width="${W}" height="1" fill="url(#acc)" opacity=".7"/>
-  </g>
-  <rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="18" fill="none" stroke="url(#edge)"/>
-
-  <g transform="translate(76 0)">
-    <rect y="74" width="262" height="30" rx="15" fill="${INK}" fill-opacity=".04" stroke="${INK}" stroke-opacity=".12"/>
-    <circle class="pulse" cx="18" cy="89" r="4" fill="#3ddc97"/><circle cx="18" cy="89" r="4" fill="#3ddc97"/>
-    <text x="32" y="93.5" class="pill">Building new RepBase bot features</text>
-    <text x="-4" y="198" class="name" fill="url(#name)">Flavius</text>
-    <text y="246" class="sub">I build web apps and Discord bots,</text>
-    <text y="276" class="sub">and run the RepBase community.</text>
-    <text y="326" class="hi">WEB  ·  BOTS  ·  COMMUNITY</text>
-  </g>
-
-  ${tile(790, 78, -4, 'RepBase', 'Discord community · bot', A2, 0)}
-  ${tile(860, 196, 3, 'Language app', 'German for Romanians', GOLD, 1)}
-</svg>`);
-}
-
-// ── section header ────────────────────────────────────────────────
-function header(file, num, title, note) {
-  out(file, `
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="64" viewBox="0 0 900 64" role="img" aria-label="${title}">
-  ${defs('<linearGradient id="l" x1="0" x2="1"><stop offset="0" stop-color="${INK}" stop-opacity=".14"/><stop offset="1" stop-color="${INK}" stop-opacity="0"/></linearGradient>')}
-  ${panel(900, 64, 12)}
-  <text x="24" y="38" style="font:600 13px ${MONO};fill:${A1}">${num}</text>
-  <text x="58" y="40" style="font:700 24px ${SANS};fill:${TEXT};letter-spacing:-.3px">${title}</text>
-  <text x="876" y="38" text-anchor="end" style="font:500 13px ${SANS};fill:${FAINT}">${note}</text>
-  <style>.draw{transform-origin:0 0;animation:dr 1.4s cubic-bezier(.22,1,.36,1) .2s backwards}@keyframes dr{from{transform:scaleX(0)}}
-    .fade{animation:fd .8s ease-out .1s backwards}@keyframes fd{from{opacity:0;transform:translateX(-8px)}}</style>
-  <g class="fade"><rect x="24" y="52" width="852" height="1" fill="url(#l)" class="draw"/></g>
-</svg>`);
-}
-header('h-about.svg', '01', 'About', 'who I am');
-header('h-projects.svg', '02', 'Projects', 'built and maintained');
-header('h-stack.svg', '03', 'Tech stack', 'what I work with');
-
-// ── about: code card ──────────────────────────────────────────────
-{
-  const k = (s) => `<tspan fill="${SYN.k}">${s}</tspan>`, v = (s) => `<tspan fill="${SYN.v}">${s}</tspan>`;
-  const str = (s) => `<tspan fill="${SYN.s}">'${esc(s)}'</tspan>`, p = (s) => `<tspan fill="${MUTED}">${s}</tspan>`;
-  const key = (s) => `<tspan fill="${SYN.key}">${s}</tspan>`;
-  const arr = (xs) => p('[') + xs.map(str).join(p(', ')) + p(']');
-  const lines = [
-    `${k('const')} ${v('flavius')} ${p('= {')}`,
-    `  ${key('role')}${p(':')}     ${str('Builder')}${p(',')}`,
-    `  ${key('projects')}${p(':')} ${arr(['RepBase', 'Language app'])}${p(',')}`,
-    `  ${key('stack')}${p(':')}    ${arr(['JavaScript', 'Node.js', 'Python'])}${p(',')}`,
-    `  ${key('focus')}${p(':')}    ${str('clean code and good design')}${p(',')}`,
-    `${p('};')}`,
-  ];
-  const H = 78 + lines.length * 27;
-  // plain-text length of each line decides how long it types
-  const plain = lines.map((l) => l.replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, '_'));
-  const CH = 8.3, speed = 0.028, pause = 0.18;
-  let t = 0.6;
-  const spans = plain.map((s) => { const d = Math.max(s.length * speed, 0.12); const o = [t, d]; t += d + pause; return o; });
-  const total = t + 0.2;
-  const kt = (x) => (x / total).toFixed(4);
-  const typed = lines.map((l, i) => {
-    const [st, d] = spans[i], w = plain[i].length * CH + 6, y = 80 + i * 27;
-    return `<clipPath id="ln${i}"><rect x="50" y="${y - 18}" height="26" width="${w}"><animate attributeName="width" values="0;0;${w};${w}" keyTimes="0;${kt(st)};${kt(st + d)};1" dur="${total.toFixed(2)}s" fill="freeze"/></rect></clipPath>
-  <text x="32" y="${y}" text-anchor="end" style="font:400 13px ${MONO};fill:${LNUM}">${i + 1}</text><text x="52" y="${y}" xml:space="preserve" clip-path="url(#ln${i})" style="font:400 15px ${MONO}">${l}</text>`;
-  }).join('\n  ');
-  // cursor rides along the typing, then rests after the last line
-  const cx = spans.map(([st, d], i) => [st, st + d, 52 + plain[i].length * CH + 2, 66 + i * 27]);
-  const xs = ['52'], ys = [String(66)], kts = ['0'];
-  cx.forEach(([a, b, x, y]) => { xs.push(52, x); ys.push(y, y); kts.push(kt(a), kt(b)); });
-  xs.push(cx.at(-1)[2]); ys.push(cx.at(-1)[3]); kts.push('1');
-  const cursor = `<rect class="cur" x="${cx.at(-1)[2]}" y="${cx.at(-1)[3]}" width="8" height="17" fill="${A1}"><animate attributeName="x" values="${xs.join(';')}" keyTimes="${kts.join(';')}" dur="${total.toFixed(2)}s" fill="freeze"/><animate attributeName="y" values="${ys.join(';')}" keyTimes="${kts.join(';')}" calcMode="discrete" dur="${total.toFixed(2)}s" fill="freeze"/></rect>`;
-  const typedAll = typed + '\n  ' + cursor;
-  out('about.svg', `
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="${H}" viewBox="0 0 900 ${H}" role="img" aria-label="About: role Builder; projects RepBase and a language app; stack JavaScript, Node.js, Python; focus clean code and good design.">
-  ${defs()}
-  <style>.cur{animation:b 1.1s steps(1) infinite}@keyframes b{50%{opacity:0}}</style>
-  ${panel(900, H)}
-  <rect x="1" y="44" width="898" height="1" fill="${INK}" fill-opacity=".06"/>
-  <circle cx="24" cy="22" r="5.5" fill="${INK}" fill-opacity=".14"/><circle cx="42" cy="22" r="5.5" fill="${INK}" fill-opacity=".14"/><circle cx="60" cy="22" r="5.5" fill="${INK}" fill-opacity=".14"/>
-  <text x="450" y="27" text-anchor="middle" style="font:500 13px ${MONO};fill:${FAINT}">about.js</text>
-  <text x="876" y="27" text-anchor="end" style="font:500 12px ${MONO};fill:${FAINT}">JavaScript</text>
-  ${typedAll}
-</svg>`);
-}
-
-// ── project cards ─────────────────────────────────────────────────
-function card(file, { title, eyebrow, icon, lines, tags, color, link, delay = 0 }) {
-  let x = 0;
-  const chips = tags.map((t) => { const w = t.length * 7.6 + 24; const s = `<g transform="translate(${x} 0)"><rect width="${w}" height="26" rx="13" fill="${INK}" fill-opacity=".035" stroke="${INK}" stroke-opacity=".1"/><text x="${w / 2}" y="17.5" text-anchor="middle" class="chip">${esc(t)}</text></g>`; x += w + 8; return s; }).join('');
-  out(file, `
-<svg xmlns="http://www.w3.org/2000/svg" width="410" height="236" viewBox="0 0 410 236" role="img" aria-label="${esc(title)}: ${esc(lines.join(' '))}">
-  ${defs(`<radialGradient id="r" cx="1" cy="0" r="1"><stop offset="0" stop-color="${color}" stop-opacity=".16"/><stop offset=".55" stop-color="${color}" stop-opacity="0"/></radialGradient>
-    <linearGradient id="ic" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${color}"/><stop offset="1" stop-color="${color}" stop-opacity=".55"/></linearGradient>
-    <clipPath id="k"><rect x="1" y="1" width="408" height="234" rx="14"/></clipPath>
-    <linearGradient id="st" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${color}" stop-opacity="0"/><stop offset=".5" stop-color="${STREAK}"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient>`)}
-  <style>
-    .t{font:700 22px ${SANS};fill:${TEXT};letter-spacing:-.3px}.e{font:600 11px ${MONO};fill:${color};letter-spacing:1.5px}
-    .d{font:400 14px ${SANS};fill:${MUTED}}.chip{font:500 12px ${MONO};fill:${CHIP}}
-    .i{font:800 16px ${SANS};fill:#fff}.lk{font:600 12px ${SANS};fill:${TEXT}}
-    .streak{stroke-dasharray:170 1110;stroke-dashoffset:0;opacity:0;animation:run 7s cubic-bezier(.45,0,.2,1) infinite}
-    @keyframes run{0%{stroke-dashoffset:0;opacity:0}6%{opacity:1}38%{opacity:1}44%{stroke-dashoffset:-1280;opacity:0}100%{stroke-dashoffset:-1280;opacity:0}}
-  </style>
-  ${panel(410, 236)}
-  <rect clip-path="url(#k)" width="410" height="236" fill="url(#r)"/>
-  <rect x="26" y="28" width="48" height="48" rx="12" fill="url(#ic)"/>
-  <rect x="26.5" y="28.5" width="47" height="47" rx="11.5" fill="none" stroke="#fff" stroke-opacity=".25"/>
-  <text x="50" y="57.5" text-anchor="middle" class="i">${icon}</text>
-  <text x="90" y="46" class="e">${esc(eyebrow)}</text>
-  <text x="90" y="70" class="t">${esc(title)}</text>
-  ${link ? `<rect x="${384 - 96}" y="30" width="96" height="28" rx="14" fill="${INK}" fill-opacity=".06" stroke="${INK}" stroke-opacity=".14"/><text x="${384 - 48}" y="48.5" text-anchor="middle" class="lk">${esc(link)} ↗</text>` : ''}
-  <rect x="26" y="98" width="358" height="1" fill="${INK}" fill-opacity=".07"/>
-  ${lines.map((l, i) => `<text x="26" y="${128 + i * 21}" class="d">${esc(l)}</text>`).join('\n  ')}
-  <g transform="translate(26 186)">${chips}</g>
-  <rect class="streak" x=".5" y=".5" width="409" height="235" rx="14" fill="none" stroke="url(#st)" stroke-width="2.2" style="animation-delay:${delay}s"/>
-</svg>`);
-}
-card('repbase.svg', {
-  title: 'RepBase', eyebrow: 'DISCORD · BOT', icon: 'RB', color: A2,
-  lines: ['A community I own and run, with an all-in-one', 'bot: tickets, levels, QC checks, giveaways,', 'stats and scam protection.'],
-  tags: ['Node.js', 'discord.js', 'SQLite'],
-});
-card('language.svg', {
-  title: 'Language app', eyebrow: 'WEB APP · FREE', icon: 'LA', color: GOLD, link: 'Open app',
-  lines: ['A free web app for Romanian speakers learning', 'German, from first words to fluency: lessons,', 'games, listening and an AI chat partner.'],
-  tags: ['HTML/CSS/JS', 'Cloudflare', 'PWA'], delay: 3.5,
-});
-
-// ── tech stack ────────────────────────────────────────────────────
-{
-  const items = [['JavaScript', '#e8c547'], ['Node.js', '#5fae5f'], ['Python', '#4b7fb8'], ['HTML', '#e0633e'], ['CSS', '#8c6be0'], ['discord.js', '#6f78f0'], ['SQLite', '#55a9d6'], ['Cloudflare', '#ee8a36'], ['Git', '#e5563e']];
-  const ws = items.map(([t]) => t.length * 8.6 + 50), gap = 10;
-  const rows = [items.slice(0, 5), items.slice(5)];
-  let n = 0, k = 0;
-  const pills = rows.map((row, r) => {
-    const w = row.map(() => ws[n++]);
-    let x = (900 - w.reduce((s, v) => s + v, 0) - gap * (row.length - 1)) / 2;
-    return row.map(([t, col], i) => {
-      const s = `<g class="pop" style="animation-delay:${(0.15 + k++ * 0.09).toFixed(2)}s"><g transform="translate(${x.toFixed(1)} ${4 + r * 50})"><rect width="${w[i]}" height="40" rx="12" fill="${PANEL}"/><rect width="${w[i]}" height="40" rx="12" fill="url(#sheen)"/><rect x=".5" y=".5" width="${w[i] - 1}" height="39" rx="11.5" fill="none" stroke="url(#edge)"/><circle cx="21" cy="20" r="9" fill="${col}" fill-opacity=".18"/><circle cx="21" cy="20" r="4" fill="${col}"/><text x="38" y="25" style="font:600 14px ${SANS};fill:${TEXT}">${t}</text></g></g>`;
-      x += w[i] + gap; return s;
-    }).join('\n  ');
-  }).join('\n  ');
-  out('stack.svg', `
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="132" viewBox="0 0 900 132" role="img" aria-label="Tech stack: ${items.map((i) => i[0]).join(', ')}">
-  ${defs()}
-  <style>.pop{animation:pop .6s cubic-bezier(.22,1,.36,1) backwards}@keyframes pop{from{opacity:0;transform:translateY(10px)}}</style>
-  ${panel(900, 132)}
-  <g transform="translate(0 14)">${pills}</g>
-</svg>`);
-}
-
-// ── footer ────────────────────────────────────────────────────────
-out('footer.svg', `
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="70" viewBox="0 0 900 70" role="img" aria-label="Thanks for visiting.">
-  ${defs()}
-  ${panel(900, 70, 12)}
-  <defs><linearGradient id="l" x1="0" x2="1"><stop offset="0" stop-color="${A1}" stop-opacity="0"/><stop offset=".5" stop-color="${A2}" stop-opacity=".7"/><stop offset="1" stop-color="${A1}" stop-opacity="0"/></linearGradient></defs>
-  <rect x="200" y="1" width="500" height="1" fill="url(#l)"/>
-  <text x="450" y="41" text-anchor="middle" style="font:500 14px ${SANS};fill:${MUTED};letter-spacing:.4px">Thanks for visiting</text>
-</svg>`);
-
-}
 for (const T of Object.values(THEMES)) {
-  ({ SFX, BG, PANEL, PANEL2, TEXT, MUTED, FAINT, A1, A2, INK, NAME1, NAME2, LNUM, CHIP, STREAK, GOLD, GLOW, SYN } = T);
-  renderAll();
-}
+  const { sfx, BG, FG, MUTE, DIM, PANEL, BUBBLE, RULE, CHIPS, CHIPT, BODY, FRAME, BAR, RAIL, SIGN, YEL } = T;
+  const save = (n, svg) => { files.add(`${n}${sfx}.svg`); writeFileSync(`assets/${n}${sfx}.svg`, svg.trim() + "\n"); };
+  const len = (pts) => pts.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0);
+  // a train shuttles start → end → start along pts; the path is relative to pts[0], where it rests without animation
+  const train = (pts, c, begin, speed = 70) => {
+    const rel = pts.map(([x, y]) => `${x - pts[0][0]} ${y - pts[0][1]}`);
+    const dur = (len(pts) * 2 / speed + 3).toFixed(1);
+    return `<g transform="translate(${pts[0][0]} ${pts[0][1]})"><g>
+      <rect x="-17" y="-7" width="34" height="14" rx="7" fill="${FG}" stroke="${c}" stroke-width="3"/><rect x="5" y="-3" width="7" height="6" rx="2" fill="${c}"/>
+      <animateMotion path="M${rel.join(' L')}" rotate="auto" dur="${dur}s" begin="${begin}s" repeatCount="indefinite" keyPoints="0;1;1;0;0" keyTimes="0;0.44;0.5;0.94;1" calcMode="spline" keySplines=".45 0 .55 1;0 0 1 1;.45 0 .55 1;0 0 1 1"/>
+    </g></g>`;
+  };
+  const pulse = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${FG}" stroke-width="2" opacity="0"><animate attributeName="r" values="${r};${r * 2}" dur="2.6s" repeatCount="indefinite"/><animate attributeName="opacity" values=".6;0" dur="2.6s" repeatCount="indefinite"/></circle>`;
+  const hubMark = (x, y, s = 1) => `${pulse(x, y, 26 * s)}<circle cx="${x}" cy="${y}" r="${30 * s}" fill="${FG}"/><circle cx="${x}" cy="${y}" r="${21 * s}" fill="${BG}"/><text x="${x}" y="${y + 7.5 * s}" text-anchor="middle" style="font:700 ${22 * s}px ${F};fill:${FG}">F</text>`;
+  const status = (x, y, s = 1) => `<circle cx="${x + 7 * s}" cy="${y - 5 * s}" r="${6 * s}" fill="${GREEN}"/><circle cx="${x + 7 * s}" cy="${y - 5 * s}" r="${6 * s}" fill="none" stroke="${GREEN}" stroke-width="2" opacity="0"><animate attributeName="r" values="${6 * s};${15 * s}" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".8;0" dur="2s" repeatCount="indefinite"/></circle>
+    <text x="${x + 24 * s}" y="${y}" style="font:400 ${15 * s}px ${F};fill:${MUTE}">Currently building</text>
+    <text x="${x + 24 * s}" y="${y + 24 * s}" style="font:700 ${18 * s}px ${F};fill:${FG}">New RepBase bot features</text>`;
 
-for (const f of readdirSync('assets')) if (f.endsWith('.svg') && !files.has(f)) unlinkSync(`assets/${f}`);
-console.log('built', [...files].join(' '));
+  // ── 1a. hero: animated network map (wide) ───────────────────────
+  {
+    const W = 1200, H = 580, hub = [600, 310];
+    const lines = [
+      { c: BLUE, pts: [hub, [600, 180], [710, 70], [1010, 70]], st: [['Tickets', 1, 0.5, 'l'], ['Levels', 2, 0.5, 'l'], ['QC checks', 3, 0.2, 'b'], ['Giveaways', 3, 0.5, 't'], ['Anti-scam', 3, 0.8, 'b']], end: ['RepBase', 'r'] },
+      { c: YEL, pts: [hub, [770, 310], [880, 200], [1110, 200]], st: [['Lessons', 1, 0.55, 'b'], ['Games', 2, 0.5, 'r'], ['Listening', 3, 0.28, 'b'], ['AI chat', 3, 0.62, 't']], end: ['Language app', 'b'] },
+      { c: TEAL, pts: [hub, [600, 420], [700, 520], [1060, 520]], st: [['JavaScript', 1, 0.5, 'r'], ['Node.js', 2, 0.5, 'r'], ['Python', 3, 0.16, 't'], ['SQLite', 3, 0.43, 't'], ['Cloudflare', 3, 0.7, 't']], end: ['Git', 'r'] },
+      { c: RED, pts: [hub, [440, 310], [330, 420], [330, 520]], st: [['discord.js', 1, 0.5, 't'], ['HTML/CSS', 2, 0.5, 'l']], end: ['Join the server', 'l'] },
+    ];
+    const at = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+    const lab = (x, y, t, side, size = 16, w = 500) => {
+      const o = { r: [16, 6, 'start'], l: [-16, 6, 'end'], t: [0, -16, 'middle'], b: [0, 28, 'middle'] }[side];
+      return `<text x="${x + o[0]}" y="${y + o[1]}" text-anchor="${o[2]}" style="font:${w} ${size}px ${F};fill:${FG}">${esc(t)}</text>`;
+    };
+    let tracks = '', stations = '', trains = '';
+    lines.forEach((L, li) => {
+      tracks += `<polyline points="${L.pts.map((p) => p.join(',')).join(' ')}" fill="none" stroke="${L.c}" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>`;
+      for (const [t, seg, f, side] of L.st) { const [x, y] = at(L.pts[seg - 1], L.pts[seg], f); stations += `<circle cx="${x}" cy="${y}" r="7.5" fill="${BG}" stroke="${FG}" stroke-width="3.5"/>${lab(x, y, t, side)}`; }
+      const e = L.pts.at(-1); stations += `<circle cx="${e[0]}" cy="${e[1]}" r="12" fill="${BG}" stroke="${L.c}" stroke-width="6"/>${lab(e[0], e[1], L.end[0], L.end[1], 19, 700)}`;
+      trains += train(L.pts, L.c, (li * 1.3).toFixed(1));
+    });
+    save('hero', `
+<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Network map of Flavius: lines to RepBase, the language app, the tech stack and the Discord server. Currently building new RepBase bot features.">
+  <rect width="${W}" height="${H}" rx="16" fill="${BG}"/>
+  <text x="44" y="96" style="font:700 68px ${F};fill:${FG};letter-spacing:-1px">Flavius</text>
+  <text x="46" y="130" style="font:400 18px ${F};fill:${MUTE}">Web apps · Discord bots · Community</text>
+  <rect x="46" y="150" width="60" height="5" rx="2.5" fill="${YEL}"/><rect x="112" y="150" width="30" height="5" rx="2.5" fill="${BLUE}"/><rect x="148" y="150" width="16" height="5" rx="2.5" fill="${TEAL}"/>
+  ${tracks}
+  ${trains}
+  ${stations}
+  ${hubMark(...hub)}
+  ${status(46, 206)}
+</svg>`);
+  }
+
+  // ── 1b. hero for phones: one strip per line, big labels ─────────
+  {
+    const W = 600, rowH = 132, top = 296, H = top + 4 * rowH + 20, tx = 60, ex = 548;
+    const rows = [
+      [BLUE, 'RepBase', ['Tickets', 'Levels', 'QC checks']],
+      [YEL, 'Language app', ['Lessons', 'Games', 'AI chat']],
+      [TEAL, 'Tech stack', ['JavaScript', 'Node.js', 'Python']],
+      [RED, 'Join the server', ['discord.js']],
+    ];
+    let g = `<rect x="${tx - 7}" y="${top - 40}" width="14" height="${3 * rowH + 40 + 50}" rx="7" fill="${RAIL}"/>`;
+    rows.forEach(([c, end, st], i) => {
+      const y = top + 50 + i * rowH;
+      g += `<path d="M${tx} ${y - 40}v20a20 20 0 0 0 20 20H${ex}" fill="none" stroke="${c}" stroke-width="14" stroke-linecap="round"/>`;
+      g += train([[tx + 30, y], [ex, y]], c, (i * 1.1).toFixed(1), 60);
+      st.forEach((s, k) => { const x = tx + 90 + k * ((ex - tx - 150) / Math.max(st.length - 1, 1)) * (st.length > 1 ? 1 : 0); g += `<circle cx="${x}" cy="${y}" r="9" fill="${BG}" stroke="${FG}" stroke-width="4"/><text x="${x}" y="${y + 38}" text-anchor="middle" style="font:500 21px ${F};fill:${FG}">${esc(s)}</text>`; });
+      g += `<circle cx="${ex}" cy="${y}" r="14" fill="${BG}" stroke="${c}" stroke-width="7"/><text x="${ex + 14}" y="${y - 26}" text-anchor="end" style="font:700 25px ${F};fill:${FG}">${esc(end)}</text>`;
+    });
+    save('hero-m', `
+<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Network map of Flavius: lines to RepBase, the language app, the tech stack and the Discord server.">
+  <rect width="${W}" height="${H}" rx="16" fill="${BG}"/>
+  <text x="34" y="86" style="font:700 66px ${F};fill:${FG};letter-spacing:-1px">Flavius</text>
+  <text x="36" y="122" style="font:400 21px ${F};fill:${MUTE}">Web apps · Discord bots · Community</text>
+  ${status(36, 166, 1.15)}
+  ${g}
+  ${hubMark(tx, top - 40, 0.9)}
+</svg>`);
+  }
+
+  // shared bits for the project panels
+  const chip = (x, y, t) => { const w = t.length * 8.6 + 26; return [`<rect x="${x}" y="${y}" width="${w}" height="30" rx="15" fill="none" stroke="${CHIPS}" stroke-width="1.5"/><text x="${x + w / 2}" y="${y + 20}" text-anchor="middle" style="font:400 14px ${MONO};fill:${CHIPT}">${esc(t)}</text>`, w]; };
+  const chips = (x, y, ts) => { let o = '', cx = x; for (const t of ts) { const [s, w] = chip(cx, y, t); o += s; cx += w + 8; } return o; };
+  const textBlock = (x, { badge, color, eyebrow, title, lines, tags, button }) => {
+    const on = color === YEL ? ONYEL : '#fff', bw = button.length * 11 + 56, by = 178 + lines.length * 28;
+    return `
+  <circle cx="${x + 18}" cy="62" r="18" fill="${color}"/><text x="${x + 18}" y="69" text-anchor="middle" style="font:700 18px ${F};fill:${on}">${badge}</text>
+  <text x="${x + 48}" y="68" style="font:600 15px ${F};fill:${MUTE}">${eyebrow}</text>
+  <text x="${x}" y="136" style="font:700 44px ${F};fill:${FG};letter-spacing:-.5px">${esc(title)}</text>
+  ${lines.map((l, i) => `<text x="${x}" y="${178 + i * 28}" style="font:400 19px ${F};fill:${BODY}">${esc(l)}</text>`).join('')}
+  ${chips(x, by + 14, tags)}
+  <rect x="${x}" y="${by + 68}" width="${bw}" height="44" rx="22" fill="${color}"/>
+  <text x="${x + bw / 2}" y="${by + 96}" text-anchor="middle" style="font:700 17px ${F};fill:${on}">${esc(button)}  →</text>`;
+  };
+
+  // ── 2. RepBase panel with a live bot chat (texts as the bot writes them) ──
+  {
+    const W = 900, H = 400;
+    const msgs = [
+      [TEAL, 'Ticket closed', 'Saving the conversation…'],
+      [BLUE, 'Level up!', 'Reward unlocked'],
+      [GREEN, 'QC: green light', 'Looks good, ship it.'],
+      [RED, 'Scam message removed', 'Never share passwords or payment details.'],
+    ];
+    const cyc = 12;
+    const kf = msgs.map((_, i) => { const a = ((0.6 + i * 1.6) / cyc * 100).toFixed(1), b = (+a + 4).toFixed(1); return `@keyframes m${i}{0%,${a}%{opacity:0;transform:translateY(14px)}${b}%,90%{opacity:1;transform:none}96%,100%{opacity:0;transform:none}}.m${i}{animation:m${i} ${cyc}s ease-out infinite}`; }).join('\n');
+    const cx = 470, cw = 400;
+    const chat = msgs.map(([c, h, d], i) => {
+      const y = 84 + i * 74;
+      return `<g class="m${i}"><circle cx="${cx + 30}" cy="${y + 14}" r="14" fill="${BLUE}"/><text x="${cx + 30}" y="${y + 19}" text-anchor="middle" style="font:700 11px ${F};fill:#fff">RB</text>
+      <text x="${cx + 54}" y="${y + 9}" style="font:700 14px ${F};fill:${FG}">RepBase</text><rect x="${cx + 118}" y="${y - 3}" width="30" height="15" rx="3" fill="${BLUE}"/><text x="${cx + 133}" y="${y + 8.5}" text-anchor="middle" style="font:700 9px ${F};fill:#fff">BOT</text>
+      <rect x="${cx + 54}" y="${y + 18}" width="${cw - 76}" height="44" rx="6" fill="${BUBBLE}"/><rect x="${cx + 54}" y="${y + 18}" width="4" height="44" rx="2" fill="${c}"/>
+      <text x="${cx + 68}" y="${y + 36}" style="font:700 14px ${F};fill:${FG}">${esc(h)}</text><text x="${cx + 68}" y="${y + 54}" style="font:400 13px ${F};fill:${MUTE}">${esc(d)}</text></g>`;
+    }).join('\n    ');
+    save('repbase', `
+<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="RepBase: a Discord community I own and run, with an all-in-one bot. Join the server.">
+  <style>${kf}</style>
+  <rect width="${W}" height="${H}" rx="16" fill="${BG}"/>
+  <rect x="0" y="0" width="10" height="${H}" rx="5" fill="${BLUE}"/>
+  ${textBlock(44, { badge: 'R', color: BLUE, eyebrow: 'RepBase line', title: 'RepBase', lines: ['A Discord community I own and run,', 'with an all-in-one bot that does', 'tickets, levels, QC checks and more.'], tags: ['Node.js', 'discord.js', 'SQLite'], button: 'Join the server' })}
+  <rect x="${cx}" y="34" width="${cw}" height="${H - 68}" rx="12" fill="${PANEL}"/>
+  <text x="${cx + 20}" y="62" style="font:600 15px ${F};fill:${MUTE}"># general</text>
+  <rect x="${cx}" y="74" width="${cw}" height="1" fill="${RULE}"/>
+  ${chat}
+</svg>`);
+  }
+
+  // ── 3. Language app panel: a phone showing a real exercise ───────
+  {
+    const W = 900, H = 400, px = 120, py = 26, pw = 220, ph = 348;
+    const lv = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+    const lx = px + 26, step = (pw - 52) / 5, ly = py + 86;
+    const levels = `<rect x="${lx}" y="${ly - 2.5}" width="${step * 5}" height="5" fill="${YEL}"/>` + lv.map((l, i) => `<circle cx="${lx + i * step}" cy="${ly}" r="6" fill="${PANEL}" stroke="${YEL}" stroke-width="3"/><text x="${lx + i * step}" y="${ly + 22}" text-anchor="middle" style="font:600 10px ${F};fill:${MUTE}">${l}</text>`).join('');
+    const mini = `<g transform="translate(${lx} ${ly})"><rect x="-11" y="-6" width="22" height="12" rx="6" fill="${FG}" stroke="${PANEL}" stroke-width="2"/><animateTransform attributeName="transform" type="translate" values="${lx} ${ly};${lx + step * 2} ${ly};${lx + step * 2} ${ly};${lx + step * 5} ${ly};${lx + step * 5} ${ly}" keyTimes="0;.25;.45;.75;1" dur="9s" repeatCount="indefinite"/></g>`;
+    const opt = (y, word, good) => `<rect x="${px + 22}" y="${y}" width="${pw - 44}" height="34" rx="9" fill="${BUBBLE}" ${good ? 'class="ok"' : ''}/><text x="${px + 40}" y="${y + 23}" ${good ? 'class="okt"' : ''} style="font:600 16px ${F};fill:${FG}">${word}</text>${good ? `<text x="${px + pw - 40}" y="${y + 23}" text-anchor="middle" class="tick" style="font:700 16px ${F};fill:#fff">✓</text>` : ''}`;
+    save('language', `
+<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Language app: a free web app for Romanian speakers learning German, from first words to fluency. Open the app.">
+  <style>
+    .ok{animation:ok 9s ease infinite}@keyframes ok{0%,30%{fill:${BUBBLE}}36%,88%{fill:${GREEN}}96%,100%{fill:${BUBBLE}}}
+    .okt{animation:okt 9s ease infinite}@keyframes okt{0%,30%{fill:${FG}}36%,88%{fill:#fff}96%,100%{fill:${FG}}}
+    .tick{animation:tk 9s ease infinite}@keyframes tk{0%,32%{opacity:0}38%,88%{opacity:1}96%,100%{opacity:0}}
+    .ai{animation:ai 9s ease infinite}@keyframes ai{0%,48%{opacity:0;transform:translateY(10px)}54%,88%{opacity:1;transform:none}96%,100%{opacity:0}}
+    .dot{animation:dt 1.2s ease-in-out infinite}@keyframes dt{30%{transform:translateY(-4px)}}
+  </style>
+  <rect width="${W}" height="${H}" rx="16" fill="${BG}"/>
+  <rect x="${W - 10}" y="0" width="10" height="${H}" rx="5" fill="${YEL}"/>
+  <rect x="${px - 10}" y="${py - 10}" width="${pw + 20}" height="${ph + 20}" rx="34" fill="${FRAME}"/>
+  <rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="26" fill="${PANEL}"/>
+  <rect x="${px}" y="${py}" width="${pw}" height="54" rx="26" fill="${YEL}"/><rect x="${px}" y="${py + 28}" width="${pw}" height="26" fill="${YEL}"/>
+  <rect x="${px + pw / 2 - 30}" y="${py + 8}" width="60" height="8" rx="4" fill="${FRAME}"/>
+  <text x="${px + 22}" y="${py + 42}" style="font:700 15px ${F};fill:${ONYEL}">Articles</text>
+  ${levels}
+  ${mini}
+  <text x="${px + 22}" y="${py + 142}" style="font:400 13px ${F};fill:${MUTE}">Choose the article</text>
+  <text x="${px + 22}" y="${py + 172}" style="font:700 24px ${F};fill:${FG}">___ Hund</text>
+  ${opt(py + 186, 'die', false)}${opt(py + 226, 'der', true)}${opt(py + 266, 'das', false)}
+  <g class="ai"><rect x="${px + 22}" y="${py + 308}" width="96" height="28" rx="14" fill="${BUBBLE}"/>${[0, 1, 2].map((i) => `<circle class="dot" style="animation-delay:${i * 0.15}s" cx="${px + 48 + i * 16}" cy="${py + 322}" r="4" fill="${FG}"/>`).join('')}<text x="${px + 128}" y="${py + 327}" style="font:600 12px ${F};fill:${MUTE}">AI partner</text></g>
+  ${textBlock(440, { badge: 'L', color: YEL, eyebrow: 'Language line', title: 'Language app', lines: ['A free web app for Romanian speakers', 'learning German, from first words to', 'fluency, with an AI chat partner.'], tags: ['HTML/CSS/JS', 'Cloudflare', 'PWA'], button: 'Open the app' })}
+</svg>`);
+  }
+
+  // ── 4. tech stack as a train ────────────────────────────────────
+  {
+    const W = 900, H = 168;
+    const cars = [['JavaScript', '#f7df1e', 'javascript'], ['Node.js', '#5fa04e', 'nodedotjs'], ['Python', '#4b8bbe', 'python'], ['HTML', '#e34f26', 'html5'], ['CSS', '#2f80ed', 'css3'], ['discord.js', '#5865f2', 'discord'], ['SQLite', '#4ea7d8', 'sqlite'], ['Cloudflare', '#f38020', 'cloudflare'], ['Git', '#f05032', 'git']];
+    const cw = 82, gap = 6, y = 70;
+    let x = 22;
+    const loco = `<g><path d="M${x + 76} ${y + 60}V${y + 14}a14 14 0 0 0-14-14H${x + 16}L${x} ${y + 22}V${y + 60}z" fill="${FG}"/><rect x="${x + 36}" y="${y + 12}" width="26" height="18" rx="3" fill="${BG}"/><rect x="${x + 4}" y="${y + 40}" width="8" height="6" rx="2" fill="${YEL}"/><text x="${x + 27}" y="${y + 50}" text-anchor="middle" style="font:700 16px ${F};fill:${BG}">F</text></g>`;
+    const lw = [x + 20, x + 60];
+    x += 76 + gap;
+    const wheels = [...lw];
+    const body = cars.map(([t, c, ic]) => {
+      const s = `<g class="bob" style="animation-delay:-${(x % 7) / 10}s"><rect x="${x}" y="${y}" width="${cw}" height="60" rx="8" fill="${PANEL}" stroke="${c}" stroke-width="2.5"/><rect x="${x + 8}" y="${y + 8}" width="${cw - 16}" height="6" rx="3" fill="${c}" fill-opacity=".85"/>
+      <g transform="translate(${x + cw / 2 - 17} ${y + 19}) scale(1.4167)"><title>${t}</title><path d="${logo(ic)}" fill="${c}"/></g></g>`;
+      wheels.push(x + 18, x + cw - 18); x += cw + gap; return s;
+    }).join('');
+    save('stack', `
+<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Tech stack: ${cars.map((c) => c[0]).join(', ')}">
+  <style>
+    .sl{animation:sl 1s linear infinite}@keyframes sl{from{transform:translateX(-30px)}to{transform:none}}
+    .bob{animation:bob .9s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-1.5px)}}
+    .wh{animation:wh .8s linear infinite reverse;transform-box:fill-box;transform-origin:center}@keyframes wh{to{transform:rotate(360deg)}}
+  </style>
+  <rect width="${W}" height="${H}" rx="16" fill="${BG}"/>
+  <text x="24" y="44" style="font:600 15px ${F};fill:${MUTE}">Stack line · now boarding</text>
+  <g class="sl">${Array.from({ length: 34 }, (_, i) => `<rect x="${i * 30}" y="${y + 74}" width="16" height="6" rx="2" fill="${DIM}"/>`).join('')}</g>
+  <rect x="0" y="${y + 70}" width="${W}" height="4" fill="${RAIL}"/>
+  ${loco}${body}
+  ${wheels.map((wx) => `<g class="wh"><circle cx="${wx}" cy="${y + 64}" r="7" fill="${BG}" stroke="${MUTE}" stroke-width="3"/><rect x="${wx - 1}" y="${y + 58}" width="2" height="12" fill="${MUTE}"/></g>`).join('')}
+</svg>`);
+  }
+
+  // ── 5. footer: platform sign ────────────────────────────────────
+  save('footer', `
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="120" viewBox="0 0 900 120" role="img" aria-label="End of the line. Thanks for visiting.">
+  <rect width="900" height="120" rx="16" fill="${BG}"/>
+  <rect x="26" y="26" width="848" height="68" rx="10" fill="${SIGN}"/>
+  <text x="54" y="58" style="font:400 15px ${F};fill:#a7aab1">End of the line</text>
+  <text x="54" y="82" style="font:700 22px ${F};fill:#fff">Thanks for visiting</text>
+  ${[BLUE, YEL, TEAL, RED].map((c, i) => `<circle cx="${700 + i * 40}" cy="60" r="13" fill="${c}"/>`).join('')}
+</svg>`);
+}
+// remove images from earlier designs
+for (const f of readdirSync('assets')) if (!files.has(f)) unlinkSync(`assets/${f}`);
+console.log(`built ${files.size} images`);
