@@ -1,39 +1,32 @@
 <div align="center">
 
-<img src="assets/banner.svg" width="100%" alt="Hi, I'm Flavius. I build web apps, Discord bots and run the RepBase community." />
-
-<br/>
-
-<img src="assets/terminal.svg" width="720" alt="Terminal: whoami, stack, projects and status" />
+<img src="assets/banner.svg" width="100%" alt="Flavius. I build web apps and Discord bots, and run the RepBase community." />
 
 </div>
 
-## 🚀 Projects
+<br/>
 
-<p align="center">
-  <img src="assets/repbase.svg" width="48%" alt="RepBase: Discord community and all-in-one bot" />
-  &nbsp;
-  <a href="https://germana-pentru-romani.pages.dev"><img src="assets/germana.svg" width="48%" alt="Germană pentru români: free app for Romanians learning German, A1 to C2" /></a>
-</p>
+<img src="assets/h-about.svg" width="100%" alt="About" />
 
-<p align="center"><sub>Click the yellow card to try the app 🇷🇴 → 🇩🇪</sub></p>
+<img src="assets/about.svg" width="100%" alt="About: role Builder; projects RepBase and a language app; stack JavaScript, Node.js, Python; focus clean code and good design." />
 
-## 🛠️ Tech I work with
+<br/>
 
-<p align="center">
-  <img src="https://skillicons.dev/icons?i=js,html,css,nodejs,python,discord,cloudflare,sqlite,git,github,vscode&perline=11" alt="JavaScript, HTML, CSS, Node.js, Python, Discord, Cloudflare, SQLite, Git, GitHub, VS Code" />
-</p>
-
-## ⚡ Right now
-
-```text
-▸ building   → new features for the RepBase bot
-▸ improving  → Germană pentru români, level by level
-▸ learning   → clean code, design and shipping things people use
-```
+<img src="assets/h-projects.svg" width="100%" alt="Projects" />
 
 <div align="center">
+<img src="assets/repbase.svg" width="49%" alt="RepBase: Discord community and all-in-one bot" />
+<a href="https://deutsch-lernen-ro.pages.dev"><img src="assets/language.svg" width="49%" alt="Language app: free web app for Romanian speakers learning German" /></a>
+</div>
 
-<sub>Thanks for stopping by ✌️ · Mulțumesc · Danke</sub>
+<br/>
 
+<img src="assets/h-stack.svg" width="100%" alt="Tech stack" />
+
+<div align="center">
+<img src="assets/stack.svg" width="100%" alt="JavaScript, Node.js, Python, HTML, CSS, discord.js, SQLite, Cloudflare, Git" />
+
+<br/>
+
+<img src="assets/footer.svg" width="100%" alt="Thanks for visiting" />
 </div>

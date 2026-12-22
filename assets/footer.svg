@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="70" viewBox="0 0 900 70" role="img" aria-label="Thanks for visiting.">
+  <defs><linearGradient id="l" x1="0" x2="1"><stop offset="0" stop-color="#6d8dff" stop-opacity="0"/><stop offset=".5" stop-color="#a77bff" stop-opacity=".7"/><stop offset="1" stop-color="#6d8dff" stop-opacity="0"/></linearGradient></defs>
+  <rect x="200" y="12" width="500" height="1" fill="url(#l)"/>
+  <text x="450" y="48" text-anchor="middle" style="font:500 14px 'Segoe UI',-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#8a91a3;letter-spacing:.4px">Thanks for visiting</text>
+</svg>
