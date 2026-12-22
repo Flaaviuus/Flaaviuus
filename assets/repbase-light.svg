@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="410" height="236" viewBox="0 0 410 236" role="img" aria-label="RepBase: A community I own and run, with an all-in-one bot: tickets, levels, QC checks, giveaways, stats and scam protection.">
+  <defs>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1020" stop-opacity=".22"/><stop offset=".45" stop-color="#0b1020" stop-opacity=".06"/><stop offset="1" stop-color="#8257e6" stop-opacity=".25"/></linearGradient>
+    <linearGradient id="acc" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a6cf7"/><stop offset="1" stop-color="#8257e6"/></linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".045"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <radialGradient id="r" cx="1" cy="0" r="1"><stop offset="0" stop-color="#8257e6" stop-opacity=".16"/><stop offset=".55" stop-color="#8257e6" stop-opacity="0"/></radialGradient>
+    <linearGradient id="ic" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8257e6"/><stop offset="1" stop-color="#8257e6" stop-opacity=".55"/></linearGradient>
+    <clipPath id="k"><rect x="1" y="1" width="408" height="234" rx="14"/></clipPath>
+    <linearGradient id="st" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8257e6" stop-opacity="0"/><stop offset=".5" stop-color="#8257e6"/><stop offset="1" stop-color="#8257e6" stop-opacity="0"/></linearGradient>
+  </defs>
+  <style>
+    .t{font:700 22px 'Segoe UI',-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#14161c;letter-spacing:-.3px}.e{font:600 11px 'SF Mono',Consolas,'Liberation Mono',monospace;fill:#8257e6;letter-spacing:1.5px}
+    .d{font:400 14px 'Segoe UI',-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#596074}.chip{font:500 12px 'SF Mono',Consolas,'Liberation Mono',monospace;fill:#2a2f3a}
+    .i{font:800 16px 'Segoe UI',-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fff}.lk{font:600 12px 'Segoe UI',-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#14161c}
+    .streak{stroke-dasharray:170 1110;stroke-dashoffset:0;opacity:0;animation:run 7s cubic-bezier(.45,0,.2,1) infinite}
+    @keyframes run{0%{stroke-dashoffset:0;opacity:0}6%{opacity:1}38%{opacity:1}44%{stroke-dashoffset:-1280;opacity:0}100%{stroke-dashoffset:-1280;opacity:0}}
+  </style>
+  <rect x=".5" y=".5" width="409" height="235" rx="14" fill="#ffffff"/><rect x=".5" y=".5" width="409" height="235" rx="14" fill="url(#sheen)"/><rect x=".5" y=".5" width="409" height="235" rx="14" fill="none" stroke="url(#edge)"/>
+  <rect clip-path="url(#k)" width="410" height="236" fill="url(#r)"/>
+  <rect x="26" y="28" width="48" height="48" rx="12" fill="url(#ic)"/>
+  <rect x="26.5" y="28.5" width="47" height="47" rx="11.5" fill="none" stroke="#fff" stroke-opacity=".25"/>
+  <text x="50" y="57.5" text-anchor="middle" class="i">RB</text>
+  <text x="90" y="46" class="e">DISCORD · BOT</text>
+  <text x="90" y="70" class="t">RepBase</text>
+  
+  <rect x="26" y="98" width="358" height="1" fill="#0b1020" fill-opacity=".07"/>
+  <text x="26" y="128" class="d">A community I own and run, with an all-in-one</text>
+  <text x="26" y="149" class="d">bot: tickets, levels, QC checks, giveaways,</text>
+  <text x="26" y="170" class="d">stats and scam protection.</text>
+  <g transform="translate(26 186)"><g transform="translate(0 0)"><rect width="77.19999999999999" height="26" rx="13" fill="#0b1020" fill-opacity=".035" stroke="#0b1020" stroke-opacity=".1"/><text x="38.599999999999994" y="17.5" text-anchor="middle" class="chip">Node.js</text></g><g transform="translate(85.19999999999999 0)"><rect width="100" height="26" rx="13" fill="#0b1020" fill-opacity=".035" stroke="#0b1020" stroke-opacity=".1"/><text x="50" y="17.5" text-anchor="middle" class="chip">discord.js</text></g><g transform="translate(193.2 0)"><rect width="69.6" height="26" rx="13" fill="#0b1020" fill-opacity=".035" stroke="#0b1020" stroke-opacity=".1"/><text x="34.8" y="17.5" text-anchor="middle" class="chip">SQLite</text></g></g>
+  <rect class="streak" x=".5" y=".5" width="409" height="235" rx="14" fill="none" stroke="url(#st)" stroke-width="2.2" style="animation-delay:0s"/>
+</svg>

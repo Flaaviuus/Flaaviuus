@@ -3,10 +3,10 @@
     <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".45" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#a77bff" stop-opacity=".25"/></linearGradient>
     <linearGradient id="acc" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6d8dff"/><stop offset="1" stop-color="#a77bff"/></linearGradient>
     <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".045"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
-    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#fff" stroke-opacity=".045"/></pattern>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#fff" stroke-opacity=".05"/></pattern>
     <radialGradient id="fade" cx=".5" cy=".35" r=".65"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
     <mask id="m"><rect width="1200" height="380" fill="url(#fade)"/></mask>
-    <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#a77bff" stop-opacity=".28"/><stop offset=".5" stop-color="#6d8dff" stop-opacity=".08"/><stop offset="1" stop-color="#6d8dff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#a77bff" stop-opacity="0.28"/><stop offset=".5" stop-color="#6d8dff" stop-opacity=".08"/><stop offset="1" stop-color="#6d8dff" stop-opacity="0"/></radialGradient>
     <linearGradient id="name" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#b9c0d4"/></linearGradient>
     <clipPath id="c"><rect x="1" y="1" width="1198" height="378" rx="18"/></clipPath>
   </defs>
@@ -28,7 +28,7 @@
   <rect x=".5" y=".5" width="1199" height="379" rx="18" fill="none" stroke="url(#edge)"/>
 
   <g transform="translate(76 0)">
-    <rect y="74" width="262" height="30" rx="15" fill="#fff" fill-opacity=".04" stroke="#fff" stroke-opacity=".1"/>
+    <rect y="74" width="262" height="30" rx="15" fill="#fff" fill-opacity=".04" stroke="#fff" stroke-opacity=".12"/>
     <circle class="pulse" cx="18" cy="89" r="4" fill="#3ddc97"/><circle cx="18" cy="89" r="4" fill="#3ddc97"/>
     <text x="32" y="93.5" class="pill">Building new RepBase bot features</text>
     <text x="-4" y="198" class="name" fill="url(#name)">Flavius</text>
