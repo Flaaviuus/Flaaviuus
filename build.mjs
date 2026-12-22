@@ -77,14 +77,15 @@ const panel = (w, h, r = 14) => `<rect x=".5" y=".5" width="${w - 1}" height="${
 // ── section header ────────────────────────────────────────────────
 function header(file, num, title, note) {
   out(file, `
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="56" viewBox="0 0 900 56" role="img" aria-label="${title}">
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="64" viewBox="0 0 900 64" role="img" aria-label="${title}">
   ${defs('<linearGradient id="l" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>')}
-  <text x="0" y="36" style="font:600 13px ${MONO};fill:${A1}">${num}</text>
-  <text x="34" y="38" style="font:700 24px ${SANS};fill:${TEXT};letter-spacing:-.3px">${title}</text>
-  <text x="900" y="36" text-anchor="end" style="font:500 13px ${SANS};fill:${FAINT}">${note}</text>
+  ${panel(900, 64, 12)}
+  <text x="24" y="38" style="font:600 13px ${MONO};fill:${A1}">${num}</text>
+  <text x="58" y="40" style="font:700 24px ${SANS};fill:${TEXT};letter-spacing:-.3px">${title}</text>
+  <text x="876" y="38" text-anchor="end" style="font:500 13px ${SANS};fill:${FAINT}">${note}</text>
   <style>.draw{transform-origin:0 0;animation:dr 1.4s cubic-bezier(.22,1,.36,1) .2s backwards}@keyframes dr{from{transform:scaleX(0)}}
     .fade{animation:fd .8s ease-out .1s backwards}@keyframes fd{from{opacity:0;transform:translateX(-8px)}}</style>
-  <g class="fade"><rect x="0" y="52" width="900" height="1" fill="url(#l)" class="draw"/></g>
+  <g class="fade"><rect x="24" y="52" width="852" height="1" fill="url(#l)" class="draw"/></g>
 </svg>`);
 }
 header('h-about.svg', '01', 'About', 'who I am');
@@ -195,19 +196,22 @@ card('language.svg', {
     }).join('\n  ');
   }).join('\n  ');
   out('stack.svg', `
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="100" viewBox="0 0 900 100" role="img" aria-label="Tech stack: ${items.map((i) => i[0]).join(', ')}">
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="132" viewBox="0 0 900 132" role="img" aria-label="Tech stack: ${items.map((i) => i[0]).join(', ')}">
   ${defs()}
   <style>.pop{animation:pop .6s cubic-bezier(.22,1,.36,1) backwards}@keyframes pop{from{opacity:0;transform:translateY(10px)}}</style>
-  ${pills}
+  ${panel(900, 132)}
+  <g transform="translate(0 14)">${pills}</g>
 </svg>`);
 }
 
 // ── footer ────────────────────────────────────────────────────────
 out('footer.svg', `
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="70" viewBox="0 0 900 70" role="img" aria-label="Thanks for visiting.">
+  ${defs()}
+  ${panel(900, 70, 12)}
   <defs><linearGradient id="l" x1="0" x2="1"><stop offset="0" stop-color="${A1}" stop-opacity="0"/><stop offset=".5" stop-color="${A2}" stop-opacity=".7"/><stop offset="1" stop-color="${A1}" stop-opacity="0"/></linearGradient></defs>
-  <rect x="200" y="12" width="500" height="1" fill="url(#l)"/>
-  <text x="450" y="48" text-anchor="middle" style="font:500 14px ${SANS};fill:${MUTED};letter-spacing:.4px">Thanks for visiting</text>
+  <rect x="200" y="1" width="500" height="1" fill="url(#l)"/>
+  <text x="450" y="41" text-anchor="middle" style="font:500 14px ${SANS};fill:${MUTED};letter-spacing:.4px">Thanks for visiting</text>
 </svg>`);
 
 for (const f of readdirSync('assets')) if (f.endsWith('.svg') && !files.has(f)) unlinkSync(`assets/${f}`);
